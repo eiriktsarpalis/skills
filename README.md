@@ -1,24 +1,27 @@
 # skills
 
-Personal repository for storing [GitHub Copilot coding agent](https://docs.github.com/en/copilot/how-tos/agents/copilot-coding-agent) skills.
+Personal repository for [GitHub Copilot agent skills](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills).
 
 ## What are skills?
 
-Skills are custom instructions that extend the capabilities of GitHub Copilot's coding agent. They are stored as Markdown files in the `.github/agents/` directory and referenced by name when assigning tasks to Copilot.
+Skills are reusable instructions that extend GitHub Copilot with task-specific workflows and supporting resources. Each skill is stored in its own `.github/skills/<skill-name>/` directory with a required `SKILL.md` file.
 
 ## Repository structure
 
-```
+```text
 .github/
-  agents/         # Skill definition files (.md)
+  skills/
+    csharp-modernize/
+      SKILL.md
+      references/
   workflows/
-    copilot-setup-steps.yml   # Preinstalls tools in Copilot's environment
+    copilot-setup-steps.yml
 ```
 
 ## Adding a new skill
 
-1. Create a new Markdown file in `.github/agents/`, e.g. `.github/agents/my-skill.md`.
-2. Describe the skill's purpose, constraints, and any step-by-step instructions.
-3. Reference the skill by its filename (without the `.md` extension) when assigning tasks to Copilot.
+1. Create `.github/skills/<skill-name>/SKILL.md`.
+2. Define the skill's `name` and `description` in YAML frontmatter.
+3. Add detailed instructions to `SKILL.md` and place optional supporting files under the same skill directory.
 
-For more information see the [GitHub Copilot coding agent documentation](https://docs.github.com/en/copilot/how-tos/agents/copilot-coding-agent).
+For more information, see [Adding agent skills for GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills).
