@@ -1,6 +1,6 @@
 ---
 name: address-pr-feedback
-description: Work through unresolved reviewer feedback on a pull request end to end, acting for its author — collect the open review threads and review bodies, verify each point against the current code, walk the user through them one at a time for a decision, then implement what they accept, argue back on what they reject, and reply to the threads. Use this skill whenever a user wants to deal with feedback already left on a pull request, including phrasings like "address the PR feedback", "handle the review comments", "what are the reviewers asking for", "respond to the Copilot review", "go through the open threads", or "resolve the conversations on my PR", and also when they paste a pull request URL or number and ask what they need to do about the comments on it. Accepts an explicit PR URL or number, or infers the pull request from the current branch. Not for reviewing someone else's pull request, investigating CI or build failures, or judging merge readiness.
+description: Work through unresolved reviewer feedback on a pull request end to end, acting for its author — collect the open review threads and review bodies, verify each point against the current code, walk the user through them one at a time for a decision, then implement what they accept, argue back on what they reject, and reply to the threads. Use this skill whenever a user wants to deal with feedback already left on a pull request, including phrasings like "address the PR feedback", "handle the review comments", "what are the reviewers asking for", "respond to the Copilot review", "go through the open threads", or "resolve the conversations on my PR", and also when they paste a pull request URL or number and ask what they need to do about the comments on it. Takes an explicit PR URL or number, or picks it up from the conversation; asks for the link when neither is available. Not for reviewing someone else's pull request, investigating CI or build failures, or judging merge readiness.
 compatibility: Requires the `gh` CLI authenticated with `repo` scope. A local checkout of the pull request's head branch is needed to run tests and implement accepted changes; without one, feedback can still be verified by reading files at the head commit through the API.
 ---
 
@@ -14,7 +14,9 @@ The workflow also guards against re-raising feedback that a later push, or an ea
 
 ## Inputs
 
-**Pull request** — take an explicit URL or number when given. Otherwise infer it from the current branch with `gh pr view`. Confirm the inferred pull request by title and number before doing anything else, since operating on the wrong one produces public comments that are hard to walk back.
+**Pull request** — take an explicit URL or number when the request carries one. Otherwise take it from the conversation, and only when that is unambiguous — typically because this session opened the pull request earlier. With neither available, ask for the link, and in a non-interactive run stop there rather than picking one.
+
+Do not infer it from the current branch. The branch may carry no pull request, a stale one, or more than one, and this is the step where a wrong guess gets published: replies land on an unrelated pull request under the user's name. Asking costs a turn; a misdirected reply costs a retraction.
 
 **Checkout** — steps 3 and 5 need to read the code as it stands at the pull request's head. A local checkout on `headRefName` is the best way to get that, because it lets you run tests and actually implement changes. When the tree is on the wrong branch, offer to check it out.
 
