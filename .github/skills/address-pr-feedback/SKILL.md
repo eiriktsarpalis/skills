@@ -1,16 +1,16 @@
 ---
 name: address-pr-feedback
-description: Work through unresolved reviewer feedback on a pull request end to end — collect the open review threads and review bodies, verify each point against the current code, walk the user through them one at a time for a decision, then implement what they approve and reply to the threads. Use this skill whenever a user wants to deal with feedback already left on a pull request, including phrasings like "address the PR feedback", "handle the review comments", "what are the reviewers asking for", "respond to the Copilot review", "go through the open threads", or "resolve the conversations on my PR", and also when they paste a pull request URL or number and ask what they need to do about the comments on it. Accepts an explicit PR URL or number, or infers the pull request from the current branch. Not for reviewing someone else's pull request, investigating CI or build failures, or judging merge readiness.
+description: Work through unresolved reviewer feedback on a pull request end to end, acting for its author — collect the open review threads and review bodies, verify each point against the current code, walk the user through them one at a time for a decision, then implement what they accept, argue back on what they reject, and reply to the threads. Use this skill whenever a user wants to deal with feedback already left on a pull request, including phrasings like "address the PR feedback", "handle the review comments", "what are the reviewers asking for", "respond to the Copilot review", "go through the open threads", or "resolve the conversations on my PR", and also when they paste a pull request URL or number and ask what they need to do about the comments on it. Accepts an explicit PR URL or number, or infers the pull request from the current branch. Not for reviewing someone else's pull request, investigating CI or build failures, or judging merge readiness.
 compatibility: Requires the `gh` CLI authenticated with `repo` scope. A local checkout of the pull request's head branch is needed to run tests and implement accepted changes; without one, feedback can still be verified by reading files at the head commit through the API.
 ---
 
 # Address pull request feedback
 
-Turn the open feedback on a pull request into a small set of decisions, get each one made by the user, and leave every thread in a state a reviewer can trust.
+You are acting for the author of a pull request, working through the feedback reviewers have left on it. Addressing a comment means one of two things: accept it and make the change, or push back with an argument the reviewer can engage with. Both are legitimate ways to close a thread. Doing whatever the comment says without checking is not — a reviewer skimming a diff has less context than you have with the file open, and a wrong suggestion implemented in full costs everyone another round.
 
-Two failure modes shape the workflow below. Acting on a comment without checking whether it is right — a reviewer skimming a diff has less context than you have with the file open. And re-raising feedback that a later push, or an earlier review round, already settled.
+Which of the two applies is the author's call, not yours, because every reply is published under their name. The work is making that call cheap: verify each claim against the code, recommend an outcome and the reasoning for it, then implement and reply once they have decided.
 
-Decisions belong to the user. Implement, reply, and resolve only what they signed off on.
+The workflow also guards against re-raising feedback that a later push, or an earlier round, already settled.
 
 ## Inputs
 
