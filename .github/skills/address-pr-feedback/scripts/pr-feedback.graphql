@@ -1,0 +1,64 @@
+query($owner: String!, $repo: String!, $pr: Int!, $cursor: String) {
+  repository(owner: $owner, name: $repo) {
+    nameWithOwner
+    pullRequest(number: $pr) {
+      number
+      url
+      title
+      state
+      isDraft
+      headRefName
+      baseRefName
+      author { login __typename }
+      viewerDidAuthor
+      commits(last: 20) {
+        nodes { commit { oid committedDate messageHeadline } }
+      }
+      reviews(last: 50) {
+        nodes {
+          url
+          state
+          body
+          submittedAt
+          author { login __typename }
+          comments(first: 1) { totalCount }
+        }
+      }
+      comments(last: 100) {
+        nodes {
+          url
+          body
+          createdAt
+          author { login __typename }
+        }
+      }
+      reviewThreads(first: 50, after: $cursor) {
+        pageInfo { hasNextPage endCursor }
+        nodes {
+          id
+          isResolved
+          isOutdated
+          viewerCanReply
+          viewerCanResolve
+          path
+          line
+          startLine
+          originalLine
+          originalStartLine
+          diffSide
+          subjectType
+          comments(last: 50) {
+            nodes {
+              databaseId
+              url
+              createdAt
+              body
+              diffHunk
+              author { login __typename }
+            }
+          }
+        }
+      }
+    }
+  }
+}
