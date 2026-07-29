@@ -31,7 +31,7 @@ That is enough to verify claims against real code, which is most of the value of
 
 **Scope** — honor a narrowed request such as "only the Copilot comments" or "just the ones in the parser". Otherwise cover everything the filters in step 2 admit.
 
-Read [references/github-cli-recipes.md](references/github-cli-recipes.md) before running any GitHub command. Use the bundled query at `scripts/pr-feedback.graphql`, which returns the pull request metadata, inline review threads, review bodies, comments, and recent commits in a single call.
+Read [references/github-review-model.md](references/github-review-model.md) before touching the GitHub API. It covers how GitHub models review feedback, which state exists only in GraphQL, and the mutations for replying and resolving. Use the bundled query at `scripts/pr-feedback.graphql`, which returns the pull request metadata, inline review threads, review bodies, comments, and recent commits in a single call.
 
 ## Workflow
 
@@ -157,7 +157,7 @@ When replying:
 
 - Post one reply per source, including every source merged under a single decision in step 2.
 - Resolve only sources you have replied to, and only when the decision is terminal. Check `viewerCanResolve` first; contributors working from a fork can reply but not resolve, and the honest response there is to reply and tell the user a maintainer has to close it out.
-- Answer review bodies with a pull request comment opening with a markdown link to the review, per the recipes reference. Without that link the round is not recorded and the body is triaged again next time.
+- Answer review bodies with a pull request comment opening with a markdown link to the review, per the reference. Without that link the round is not recorded and the body is triaged again next time.
 - Verify each mutation's response. Reporting a thread as resolved when the mutation errored sends the user to a pull request that still shows open conversations.
 
 ## Reply style
