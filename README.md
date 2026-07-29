@@ -13,7 +13,6 @@ Skills are reusable instructions that extend GitHub Copilot with task-specific w
   skills/
     address-pr-feedback/
       SKILL.md
-      references/
       scripts/
     csharp-modernize/
       SKILL.md

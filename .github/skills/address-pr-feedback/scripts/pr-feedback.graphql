@@ -1,3 +1,23 @@
+# Everything the workflow reads from GitHub, in one call:
+#
+#   gh api graphql -F query=@<skill-dir>/scripts/pr-feedback.graphql \
+#     -F owner=OWNER -F repo=REPO -F pr=NUMBER
+#
+# Use -F, not -f. Only -F expands @file, and it infers types so `pr` arrives as
+# the Int! this query declares; -f sends a string and the query is rejected.
+#
+# reviewThreads is capped at 50 per page. When pageInfo.hasNextPage is true,
+# repeat with -F cursor=<endCursor> and concatenate the nodes.
+#
+# The other connections use `last:` so that truncation drops the OLDEST entries
+# and keeps the newest reply in each thread, which is what the already-handled
+# filter reads. The cost is that on a thread with more than 50 comments,
+# comments.nodes[0] is no longer the comment that opened it.
+#
+# Reactions use the `reactions` connection rather than `reactionGroups`, which
+# returns all eight types on every comment whether used or not — about a
+# kilobyte of zeroes per comment.
+
 query($owner: String!, $repo: String!, $pr: Int!, $cursor: String) {
   repository(owner: $owner, name: $repo) {
     nameWithOwner
