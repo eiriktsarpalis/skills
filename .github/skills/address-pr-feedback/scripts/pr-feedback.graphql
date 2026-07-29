@@ -28,6 +28,7 @@ query($owner: String!, $repo: String!, $pr: Int!, $cursor: String) {
       state
       isDraft
       headRefName
+      headRefOid
       baseRefName
       author { login __typename }
       viewerDidAuthor
