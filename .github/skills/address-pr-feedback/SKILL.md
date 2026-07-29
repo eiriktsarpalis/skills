@@ -6,20 +6,15 @@ compatibility: Requires the `gh` CLI authenticated with `repo` scope. A local ch
 
 # Address pull request feedback
 
-Review feedback arrives as a pile of comments of wildly uneven value: some are correct
-and important, some are correct but not worth doing, some are wrong, and some were
-already fixed two pushes ago. The work is turning that pile into a small set of real
-decisions, getting each one made by the person accountable for the pull request, and
-then leaving the thread in a state a reviewer can trust.
+Turn the open feedback on a pull request into a small set of decisions, get each one made
+by the user, and leave every thread in a state a reviewer can trust.
 
-Two things make this go wrong, and the workflow below exists mostly to prevent them.
-The first is doing what the comment says without checking whether it is right — a
-reviewer skimming a diff has far less context than you do with the file open. The
-second is re-litigating feedback that has already been handled, which is what turns
-the third review round into a slog.
+Two failure modes shape the workflow below. Acting on a comment without checking whether
+it is right — a reviewer skimming a diff has less context than you have with the file
+open. And re-raising feedback that a later push, or an earlier review round, already
+settled.
 
-Decisions belong to the user. Implement, reply, and resolve only what the user has
-signed off on.
+Decisions belong to the user. Implement, reply, and resolve only what they signed off on.
 
 ## Inputs
 
