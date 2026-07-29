@@ -62,6 +62,10 @@ Skip an inline thread when `isResolved` is true, or when the last comment on it 
 
 One exception, and it matters: a reply that *promised* a change ("good point, will fix") does not close anything if the change never landed. Keep those threads and verify against the code.
 
+A positive reaction from the author's side — `THUMBS_UP`, `HEART`, `HOORAY`, `ROCKET` — is the wordless version of that same promise. It reads as "agreed" and is common on comments the author accepted without bothering to type a reply, so treat it as a genuine position rather than noise. It is still only an acknowledgement: it says the author agrees, not that anything was done, so it does not close a thread either. What it does is pre-register the decision. Carry it into step 4 as a strong prior toward accept, say in the item that the author already signalled agreement, and let them confirm rather than deciding from scratch. `THUMBS_DOWN` and `CONFUSED` are the same signal inverted and argue against the recommendation.
+
+Check who reacted. A reaction from the author's side is a statement about what will happen to the code; one reviewer agreeing with another says nothing about the author's intent and carries no such weight.
+
 For review bodies, the marker is a pull request comment from the author's side that links back to the review URL. That is why step 6 requires the link — it is the only durable record that a review body was answered. Absent the link, an unambiguous prose answer to that review counts too; the convention only has to hold going forward.
 
 **Filter 2 — merge duplicates by substance, not by identity**

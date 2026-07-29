@@ -8,6 +8,7 @@ How GitHub models review feedback, and the few calls where guessing goes wrong. 
 - [Threads, review bodies, and comments are three different things](#threads-review-bodies-and-comments-are-three-different-things)
 - [Replying and resolving](#replying-and-resolving)
 - [Answering a review body](#answering-a-review-body)
+- [Reactions carry decisions](#reactions-carry-decisions)
 - [Locating a thread in the code](#locating-a-thread-in-the-code)
 - [Fork pull requests](#fork-pull-requests)
 - [Failure modes](#failure-modes)
@@ -67,6 +68,18 @@ Re [@lateralusX's review](https://github.com/dotnet/runtime/pull/131501#pullrequ
 ```
 
 Because review bodies carry no resolution state, that link is the only durable record that the body was answered. Without it there is no way to tell which review a comment responds to, and the same body gets triaged again next round.
+
+## Reactions carry decisions
+
+A thumbs-up from the pull request author on a reviewer's comment is a real signal — authors routinely agree that way instead of typing a reply. Each comment carries them under `reactions`:
+
+```graphql
+reactions(first: 10) { totalCount nodes { content user { login } } }
+```
+
+`content` is an enum: `THUMBS_UP`, `THUMBS_DOWN`, `LAUGH`, `HOORAY`, `CONFUSED`, `HEART`, `ROCKET`, `EYES`. Compare `user.login` against the pull request author before reading anything into it; two reviewers agreeing with each other says nothing about what the author intends to do.
+
+Use `reactions`, not `reactionGroups`. The latter returns all eight types on every comment whether or not anyone used them, which is roughly a kilobyte of zeroes per comment and swamps the response on a busy pull request.
 
 ## Locating a thread in the code
 

@@ -55,6 +55,10 @@ query($owner: String!, $repo: String!, $pr: Int!, $cursor: String) {
               body
               diffHunk
               author { login __typename }
+              reactions(first: 10) {
+                totalCount
+                nodes { content user { login } }
+              }
             }
           }
         }
