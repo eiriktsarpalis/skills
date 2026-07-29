@@ -1,7 +1,7 @@
 ---
 name: address-pr-feedback
 description: Work through unresolved reviewer feedback on a pull request end to end — collect the open review threads and review bodies, verify each point against the current code, walk the user through them one at a time for a decision, then implement what they approve and reply to the threads. Use this skill whenever a user wants to deal with feedback already left on a pull request, including phrasings like "address the PR feedback", "handle the review comments", "what are the reviewers asking for", "respond to the Copilot review", "go through the open threads", or "resolve the conversations on my PR", and also when they paste a pull request URL or number and ask what they need to do about the comments on it. Accepts an explicit PR URL or number, or infers the pull request from the current branch. Not for reviewing someone else's pull request, investigating CI or build failures, or judging merge readiness.
-compatibility: Requires the `gh` CLI authenticated with `repo` scope. A local checkout of the pull request's head branch is needed to verify feedback against the current code and to implement accepted changes.
+compatibility: Requires the `gh` CLI authenticated with `repo` scope. A local checkout of the pull request's head branch is needed to run tests and implement accepted changes; without one, feedback can still be verified by reading files at the head commit through the API.
 ---
 
 # Address pull request feedback
@@ -28,14 +28,31 @@ the current branch with `gh pr view`. Confirm the inferred pull request by title
 number before doing anything else, since operating on the wrong one produces public
 comments that are hard to walk back.
 
-**Checkout** — the local working tree must be on the pull request's `headRefName` for
-steps 3 and 5 to mean anything. When it is not, offer to check the branch out; if that
-is not possible, or the tree is dirty with unrelated work, run assessment-only and say
-so up front rather than reading and editing the wrong code.
+**Checkout** — steps 3 and 5 need to read the code as it stands at the pull request's
+head. A local checkout on `headRefName` is the best way to get that, because it lets you
+run tests and actually implement changes. When the tree is on the wrong branch, offer to
+check it out.
+
+When there is no usable checkout — no clone, a dirty tree carrying unrelated work, or a
+repository too large to be worth cloning for a handful of comments — you can still read
+individual files at the exact head commit over the API:
+
+```bash
+gh api "repos/OWNER/REPO/contents/<path>?ref=<headRefOid>" \
+  -H "Accept: application/vnd.github.raw"
+```
+
+That is enough to verify claims against real code, which is most of the value of step 3.
+Prefer it over assessing from the comment text alone, which is how agents end up
+"fixing" things that were fixed two pushes ago. It does not let you run tests or edit,
+so if the user wants changes implemented, get a checkout first. Say which mode you are
+in up front, since it changes what your verification is worth.
 
 **Authorship** — `viewerDidAuthor` tells you whether the authenticated user opened the
 pull request. When it is false you are acting on someone else's work: assess and
-recommend freely, but confirm explicitly before publishing anything, because replies go
+recommend freely, but say so in the opening index of step 4 rather than only noting it
+internally, and confirm explicitly before publishing anything. The user may not have
+registered whose pull request this is, and it changes what the replies mean — they go
 out under the authenticated account and read as the author speaking.
 
 **Scope** — honor a narrowed request such as "only the Copilot comments" or "just the
@@ -152,8 +169,11 @@ lines up with the surrounding code.
 
 ### 4. Walk the user through, one item at a time
 
-Open with a one-line index so the user knows the shape of what is coming: how many
-items, and roughly what they cover.
+Open with a short index so the user knows the shape of what is coming: how many items,
+roughly what they cover, and anything that changes how they should read the rest — whose
+pull request it is when it is not theirs, whether you verified against a checkout or over
+the API, and how many raw threads collapsed into the item count. Those three facts are
+cheap to state and expensive to discover later.
 
 Order the walkthrough by significance, not by file or by the order GitHub returned
 things. A design objection in a review body deserves the user's attention before a
@@ -172,7 +192,15 @@ Checked: the Regex is constructed inside ReadToken, which runs once per token. N
   exists. The point holds.
 Recommend: accept, but with [GeneratedRegex] rather than a static field — the project
   targets net9.0 and three sibling readers already use source-generated regexes.
+Answers: <thread link> · <@sam's duplicate thread link>
 ```
+
+The `Answers` line is not bookkeeping for you — it is what tells the user where their
+decision lands. It shows which threads a reply will be posted into, and on a merged item
+it shows the merge, so a user who disagrees that two comments were the same thing can
+say so before anything is published. On a long round the mapping from "item 9" back to
+two thread IDs and a review URL is exactly what gets lost, and a reply posted to the
+wrong thread is worse than no reply.
 
 Do not paste the reviewer's full comment when a sentence conveys the ask; do link the
 thread so the user can read it in full if they want. State plainly when a point does not
@@ -193,18 +221,21 @@ An "ask" thread is not finished, and resolving it hides an open question. Leave 
 Deferring does not imply filing anything: opening a follow-up issue is its own public
 write, so do it only when the user asks, and link it in the reply when they do.
 
-Record each decision against its item's source IDs as you go. On a long round the
-mapping from "item 9" back to two thread IDs and a review URL is exactly what gets lost,
-and a reply posted to the wrong thread is worse than no reply.
-
 Collect every decision before writing any code. Deciding the whole set first lets the
 user see interactions between items — two accepted changes that conflict, or one that
 makes another moot — that are invisible when items are implemented as they are decided.
 
 **When there is no user to ask.** In a non-interactive run, present the full assessment
-with recommendations and stop there. Do not infer consent from silence. Replies and
-resolutions are published under the user's name and are awkward to retract; an
-unanswered walkthrough is a much cheaper failure than a wrong public comment.
+with recommendations and stop there. Use the same per-item shape, including `Answers`:
+the value of the walkthrough is that someone can read it and decide, and that is exactly
+what a person picking up the output later has to do. Collapsing it into a summary
+paragraph throws away the verification work in step 3. Do not infer consent from silence.
+Replies and resolutions are published under the user's name and are awkward to retract;
+an unanswered walkthrough is a much cheaper failure than a wrong public comment.
+
+Assessment-only runs stop before step 5, so there is nothing built to test. Reading the
+code is in scope; running the suite is not, unless a recommendation genuinely turns on a
+test result you cannot get any other way.
 
 ### 5. Implement
 

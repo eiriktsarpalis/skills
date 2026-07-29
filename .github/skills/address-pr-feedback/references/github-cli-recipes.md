@@ -123,7 +123,7 @@ gh api graphql -f query='
     addPullRequestReviewThreadReply(
       input: { pullRequestReviewThreadId: $thread, body: $body }
     ) { comment { url } }
-  }' -f thread=PRRT_kwDO... -F body=@"$TMPDIR/reply-PRRT_kwDO....md"
+  }' -f thread=PRRT_kwDO... -F body=@<scratch>/reply-PRRT_kwDO....md
 ```
 
 Write the reply text to a uniquely named temporary file **outside the working tree** and
@@ -132,6 +132,11 @@ a file avoids every quoting and newline problem that inline shell arguments intr
 across the two shells. Keeping it out of the repository matters too: a `reply.txt`
 sitting in the worktree is one `git add -A` away from being committed to the pull
 request. Delete the files when the run finishes.
+
+Pick the scratch directory from the environment rather than assuming one. `$TMPDIR` is
+not set in every POSIX shell and means nothing in PowerShell (`$env:TEMP` is the
+equivalent), and some sandboxes disallow writing to `/tmp` at all. Any writable
+directory outside the repository works; if none is obvious, ask.
 
 The thread ID is the `id` field on the thread node (`PRRT_…`), not the comment's
 `databaseId`.
@@ -157,7 +162,7 @@ Review bodies are not threads, so there is nothing to reply into and nothing to
 resolve. Post a pull request comment instead:
 
 ```bash
-gh pr comment 131501 --repo dotnet/runtime --body-file "$TMPDIR/review-reply.md"
+gh pr comment 131501 --repo dotnet/runtime --body-file <scratch>/review-reply.md
 ```
 
 Open the body with a markdown link to the review being answered:
@@ -182,6 +187,18 @@ Thread positions are recorded against the diff, not against the working tree:
 `diffHunk` on the first comment shows the code the reviewer actually saw. Compare it
 against the file on disk to judge whether the point still applies; do not assume the
 reported line number still points at the right code.
+
+Without a local checkout, read the file at the exact head commit instead:
+
+```bash
+gh api "repos/cli/cli/contents/pkg/cmd/extension/command.go?ref=$HEAD_SHA" \
+  -H "Accept: application/vnd.github.raw"
+```
+
+The `raw` accept header returns file content directly. Prefer it over the default JSON
+response, whose `content` field is base64 and needs a decoder that differs between the
+two shells. Pin `ref` to `headRefOid` rather than the branch name, so the file you read
+is the one the thread positions refer to even if the branch moves mid-run.
 
 ## Failure modes
 
