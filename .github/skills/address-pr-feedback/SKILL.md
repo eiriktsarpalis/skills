@@ -18,16 +18,16 @@ The workflow also guards against re-raising feedback that a later push, or an ea
 
 Do not infer it from the current branch. The branch may carry no pull request, a stale one, or more than one, and this is the step where a wrong guess gets published: replies land on an unrelated pull request under the user's name. Asking costs a turn; a misdirected reply costs a retraction.
 
-**Checkout** — steps 3 and 5 need to read the code as it stands at the pull request's head. A local checkout on `headRefName` is the best way to get that, because it lets you run tests and actually implement changes. When the tree is on the wrong branch, offer to check it out.
+**Local state** — steps 3 and 5 have one requirement: the code you read is the code at the pull request's head. Often it already is, because this session opened the pull request and never left the branch. Confirm that rather than assume it, and confirm it however is convenient.
 
-When there is no usable checkout — no clone, a dirty tree carrying unrelated work, or a repository too large to be worth cloning for a handful of comments — you can still read individual files at the exact head commit over the API:
+How you satisfy the requirement is open. A checkout is the fullest option and the only one that lets you run tests and implement changes. Without one — no clone, a tree carrying unrelated work, a repository too large to clone for a handful of comments — read the files you need at the head commit instead:
 
 ```bash
 gh api "repos/OWNER/REPO/contents/<path>?ref=<headRefOid>" \
   -H "Accept: application/vnd.github.raw"
 ```
 
-That is enough to verify claims against real code, which is most of the value of step 3. Prefer it over assessing from the comment text alone, which is how agents end up "fixing" things that were fixed two pushes ago. It does not let you run tests or edit, so if the user wants changes implemented, get a checkout first. Say which mode you are in up front, since it changes what your verification is worth.
+That still checks claims against real code, which is most of the value of step 3 and much better than assessing from the comment text alone — that is how agents end up "fixing" what was fixed two pushes ago. It does not let you run tests or edit, so get a checkout before implementing. Say which mode you are in up front, since it changes what your verification is worth.
 
 **Authorship** — `viewerDidAuthor` tells you whether the authenticated user opened the pull request. When it is false you are acting on someone else's work: assess and recommend freely, but say so in the opening index of step 4 rather than only noting it internally, and confirm explicitly before publishing anything. The user may not have registered whose pull request this is, and it changes what the replies mean — they go out under the authenticated account and read as the author speaking.
 
