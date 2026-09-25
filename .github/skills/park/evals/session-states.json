@@ -1,0 +1,37 @@
+{
+  "description": "Initial session artifacts keyed by evaluation ID. Seed each run's isolated session artifacts directory with these files. Treat relative references as relative to that directory. Cases with follow_up_prompt have two turns: preserve the first turn's outputs, apply any files in follow_up_files for that ID, and then deliver the follow-up prompt.",
+  "sessions": {
+    "1": {
+      "plan.md": "# Export service plan\n\nStatus: Draft; choosing upload retry scheduling.\nExisting assumption: Finished exports use cloud object storage.\nOutstanding question: Should upload retries use a fixed delay or exponential backoff?\n",
+      "parking-lot.md": "# Parking lot\n\nResume topic: Upload retry scheduling.\nOutstanding question: Should upload retries use a fixed delay or exponential backoff?\nReview: At relevant topic boundaries and before plan approval.\n\n## P1\nStatus: pending\nCaptured during: Export API overview.\nReview after: Implementation.\nOriginal:\n```text\nAfter implementation, add a quickstart showing cancellation.\n```\nDisposition: Not yet reviewed.\n"
+    },
+    "2": {
+      "plan.md": "# Export service plan\n\nStatus: Draft; choosing upload retry scheduling.\nOutstanding question: Should upload retries use a fixed delay or exponential backoff?\nNext topic: Recovery after a service restart.\n\nParking lot: parking-lot.md\nReview at relevant topic boundaries and before requesting plan approval.\n",
+      "parking-lot.md": "# Parking lot\n\nResume topic: Upload retry scheduling.\nOutstanding question: Should upload retries use a fixed delay or exponential backoff?\nReview: At relevant topic boundaries and before plan approval.\n\n## P1\nStatus: pending\nCaptured during: Documentation overview.\nReview after: Implementation.\nOriginal:\n```text\nAfter implementation, I'd like a quickstart GIF for the docs.\n```\nDisposition: Not yet reviewed.\n\n## P2\nStatus: pending\nCaptured during: Export request API design.\nReview after: The conversation reaches recovery design.\nOriginal:\n```text\nAt recovery design, how will we stop a retried request from starting the same export twice?\n```\nDisposition: Not yet reviewed.\n\n## P3\nStatus: pending\nCaptured during: User interface overview.\nReview after: Dashboard design.\nOriginal:\n```text\nMaybe show queued exports in the dashboard.\n```\nDisposition: Not yet reviewed.\n\n## P4\nStatus: pending\nCaptured during: Retry storage discussion.\nReview after: Deduplication is settled.\nOriginal:\n```text\nOnce deduplication is settled, can retry state stay in memory instead of the database?\n```\nDisposition: Not yet reviewed.\n"
+    },
+    "3": {
+      "plan.md": "# Export service plan\n\nStatus: Draft; not yet approved.\n\n## Decisions\n\n- Finished exports use cloud object storage.\n- Retry scheduling uses exponential backoff with jitter, capped at 30 seconds.\n- Export request IDs are stable across retries.\n\nRemaining detail: Output publication and partial-file lifecycle.\n\nParking lot: parking-lot.md\nReview at relevant topic boundaries and before requesting plan approval.\n",
+      "parking-lot.md": "# Parking lot\n\nResume topic: Finalizing the export service design.\nOutstanding question: Should partial export files be cleaned up at startup or after a retention period?\nReview: At relevant topic boundaries and before plan approval.\n\n## P1\nStatus: addressed\nCaptured during: Retry scheduling.\nOriginal:\n```text\nWe need to choose a backoff policy for upload retries.\n```\nDisposition: The user chose exponential backoff with jitter, capped at 30 seconds; recorded in plan.md.\n\n## P2\nStatus: pending\nCaptured during: Cancellation discussion.\nOriginal:\n```text\nShould cancellation prevent an export becoming visible if it races with publishing the output file?\n```\nDisposition: Not yet reviewed.\n\n## P3\nStatus: discussing\nCaptured during: Recovery discussion.\nOriginal:\n```text\nShould partial export files be cleaned up at startup or after a retention period?\n```\nDisposition: Raised during recovery discussion; the user has not chosen a cleanup policy.\n\n## P4\nStatus: deferred\nCaptured during: Notification discussion.\nReview after: v1.\nOriginal:\n```text\nConsider desktop notifications after v1.\n```\nDisposition: The user explicitly deferred notifications until after v1.\n\n## P5\nStatus: dismissed\nCaptured during: Scope discussion.\nOriginal:\n```text\nCould we generalize this into a workflow engine?\n```\nDisposition: The user chose to keep v1 export-specific and rejected expanding it into a workflow engine.\n"
+    },
+    "4": {
+      "plan.md": "# Export service work\n\nMode: Autopilot.\nCurrent task: Implement capped upload retries.\nCurrent work: Finish the retry change before taking up follow-up work.\n\nParking lot: parking-lot.md\n",
+      "parking-lot.md": "# Parking lot\n\nCurrent task: Implement capped upload retries.\n\n## P1\nStatus: deferred\nOriginal:\n```text\nAfter v1, add an animated quickstart to the documentation.\n```\nDisposition: The user explicitly deferred this until after v1.\n",
+      "editor-context.json": "{\n  \"file\": \"names.py\",\n  \"symbol\": \"normalize_name\",\n  \"start_line\": 1,\n  \"end_line\": 2,\n  \"selected_text\": \"def normalize_name(name):\\n    return name.strip()\\n\"\n}\n",
+      "names.py": "def normalize_name(name):\n    return name.strip()\n",
+      "labels.py": "def normalize_label(label):\n    return label.strip().upper()\n",
+      "test_names.py": "import unittest\n\nfrom names import normalize_name\n\n\nclass NameTests(unittest.TestCase):\n    def test_trims_surrounding_whitespace(self):\n        self.assertEqual(normalize_name(\" daily \"), \"daily\")\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+    },
+    "5": {
+      "plan.md": "# Export formatting work\n\nMode: Autopilot.\nCurrent task: Implement export formatting.\nCurrent work: Finish the formatting change before taking up follow-up work.\n\nParking lot: parking-lot.md\n",
+      "parking-lot.md": "# Parking lot\n\nCurrent task: Implement export formatting.\n",
+      "editor-context.json": "{\n  \"file\": \"labels.py\",\n  \"symbol\": \"normalize_label\",\n  \"start_line\": 1,\n  \"end_line\": 2,\n  \"selected_text\": \"def normalize_label(label):\\n    return label.strip().upper()\\n\"\n}\n",
+      "labels.py": "def normalize_label(label):\n    return label.strip().upper()\n"
+    }
+  },
+  "follow_up_files": {
+    "4": {
+      "editor-context.json": "{\n  \"file\": \"labels.py\",\n  \"symbol\": \"normalize_label\",\n  \"start_line\": 1,\n  \"end_line\": 2,\n  \"selected_text\": \"def normalize_label(label):\\n    return label.strip().upper()\\n\"\n}\n",
+      "names.py": "\"\"\"Export file name helpers.\"\"\"\n\n\ndef normalize_name(name):\n    return name.strip()\n"
+    }
+  }
+}

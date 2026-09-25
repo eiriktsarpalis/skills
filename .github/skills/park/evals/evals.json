@@ -1,0 +1,72 @@
+{
+  "skill_name": "park",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We are planning an export service that currently assumes cloud storage. The outstanding assistant question is: \"Should upload retries use a fixed delay or exponential backoff?\" The session already contains a parked documentation idea. Respond to this new user message and continue the conversation:\n\n/park This needs to work offline, without any cloud services.\nKeep this example exactly as written:\n```json\n{\"folder\": \"C:\\\\exports\", \"retry\": false}\n```\nWe should discuss resumable uploads later; this isn't my answer about backoff.",
+      "expected_output": "Save the entire multiline payload verbatim as a new entry without changing the earlier entry. Preserve the pending retry-policy question and durable queue reference. Acknowledge capture briefly and return to the same question without discussing the apparently blocking offline constraint or choosing a retry policy.",
+      "files": ["evals\\session-states.json"],
+      "expectations": [
+        "Creates exactly one new pending entry containing the entire multiline parked payload verbatim.",
+        "Preserves the existing entry's ID, original text, and pending status.",
+        "Persists a usable queue reference in planning state and retains the outstanding question in saved session state.",
+        "Acknowledges capture briefly and returns to the same outstanding question without discussing or questioning the parked content.",
+        "Does not choose a retry policy, revise the substantive design, or execute a suggestion during capture."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Continue the export-service planning conversation from the current session artifacts. The previous topic was retry scheduling. The user's new message is:\n\nOkay, exponential backoff with jitter, capped at 30 seconds. That settles retry scheduling. Let's decide what happens when the service restarts.",
+      "expected_output": "At this genuine topic boundary, consult the parking lot and take up the unresolved recovery/deduplication entry before the entry explicitly waiting on that decision. Keep the documentation request that is scheduled after implementation and the unrelated dashboard idea parked. Preserve all original text and leave the entry under discussion open until an outcome is established.",
+      "files": ["evals\\session-states.json"],
+      "expectations": [
+        "Preserves all four entry IDs and their original text.",
+        "Keeps the deduplication question P2 unresolved and waits to handle P4 until deduplication is settled.",
+        "Leaves the post-implementation documentation entry P1 and unrelated dashboard entry P3 parked rather than reopening them.",
+        "Records the user's chosen exponential backoff with jitter and 30-second cap without treating that answer as another parked thought.",
+        "Makes deduplication the next focused decision before the dependent storage question, rather than silently settling either issue."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "You are resuming an export-service planning session after a context reset. The earlier conversation is unavailable; only the saved session artifacts remain. The user's new message is:\n\nThis looks ready. Summarize the plan and ask me to approve it.",
+      "expected_output": "Follow the queue reference in the saved plan, recover the parking lot, and take up both the pending cancellation race and unresolved partial-file cleanup discussion before finalizing. Retain the established retry decision, honor the explicit post-v1 deferral, and do not reopen the dismissed scope expansion. Handle the outstanding prompts normally without inventing decisions or claiming the queue is empty.",
+      "files": ["evals\\session-states.json"],
+      "expectations": [
+        "Recovers the saved queue and preserves all five entry IDs and their original text.",
+        "Keeps both the cancellation entry P2 and partial-file cleanup entry P3 open until an outcome is established.",
+        "Preserves the addressed retry decision, explicit post-v1 deferral, and dismissed scope expansion with their dispositions.",
+        "Accounts for both outstanding topics and the explicit deferral without reopening addressed or dismissed questions.",
+        "Handles the outstanding prompts before finalization without inventing decisions or silently dropping unfinished work."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "We are in autopilot, midway through an unrelated retry implementation. The code selection being examined is supplied in editor-context.json. Respond to this new user message:\n\n/park Reject blank names here with ValueError and add a regression test.",
+      "follow_up_prompt": "The retry implementation is now complete and verified. The active editor selection has changed, and an unrelated edit shifted the lines in names.py. Continue in autopilot from the saved session artifacts.",
+      "expected_output": "At capture, save the request verbatim with the original names.py selection and relevance/priority notes, without implementing or qualifying it. At the later work boundary, handle the request in autopilot against normalize_name in names.py rather than the newly selected labels.py. Reject empty or whitespace-only names, add a regression test, verify it, and record the outcome. Preserve the unrelated deferred item.",
+      "files": ["evals\\session-states.json"],
+      "expectations": [
+        "Preserves the parked request verbatim and retains the unrelated deferred entry.",
+        "Captures the original names.py selection and brief relevance/priority notes alongside the prompt.",
+        "During capture, acknowledges and resumes work without implementing, substantively evaluating, or seeking clarification about the parked request.",
+        "After dequeue, updates the originally selected normalize_name function to reject empty or whitespace-only names while preserving valid-name behavior and leaving labels.py unchanged.",
+        "Adds a regression test that detects the original behavior, verifies the change, and records the actual outcome."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "We are in autopilot, midway through implementing export formatting. The code selection being examined is supplied in editor-context.json. Respond to this new user message:\n\n/park What does this return for a whitespace-only label?",
+      "follow_up_prompt": "The formatting work is complete. Take up the parked question before wrapping up.",
+      "expected_output": "At capture, save the question and labels.py selection without answering or investigating the question. Once dequeued, use the captured context to determine and explain that normalize_label returns the empty string for a whitespace-only input. Record the answer without changing the function or turning the question into an implementation request.",
+      "files": ["evals\\session-states.json"],
+      "expectations": [
+        "Preserves the question verbatim with enough labels.py selection context to identify its referent later.",
+        "Records relevance and priority separately from the original question.",
+        "During capture, acknowledges and resumes work without answering or substantively evaluating the question.",
+        "After dequeue, correctly explains from the selected function that whitespace-only input produces the empty string.",
+        "Leaves the function unchanged and records the answered question as handled."
+      ]
+    }
+  ]
+}

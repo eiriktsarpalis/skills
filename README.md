@@ -17,9 +17,24 @@ Skills are reusable instructions that extend GitHub Copilot with task-specific w
     csharp-modernize/
       SKILL.md
       references/
+    park/
+      SKILL.md
+      evals/
   workflows/
     copilot-setup-steps.yml
 ```
+
+## Parking prompts
+
+Use `/park` during planning, implementation, or autopilot to save a prompt without interrupting the current work:
+
+```text
+/park Add a regression test for this case.
+```
+
+The skill saves the prompt verbatim in session artifacts, with relevant context such as the selected code when available, and brief relevance/priority notes. It acknowledges capture and resumes the current work.
+
+At relevant work boundaries and before wrapping up, the agent takes up queued prompts normally in its current workflow. An autopilot can execute a deferred request using the captured context. A bare `/park` shows the queue. The active agent handles the queue; there is no background scheduler.
 
 ## Adding a new skill
 
